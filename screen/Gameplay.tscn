@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://kj6jjxqtaidn"]
+
+[sub_resource type="Environment" id="Environment_8ewlo"]
+
+[node name="Gameplay" type="WorldEnvironment" unique_id=1497753079]
+environment = SubResource("Environment_8ewlo")
