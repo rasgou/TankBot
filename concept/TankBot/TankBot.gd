@@ -19,7 +19,7 @@ const DEFAULT_PORT: int = 5003
 ## Maximum absolute motor speed supported by the bot.
 const MOTOR_MAX: int = 4095
 
-@export_range(0, 1, 0.01) var sensitivity: float = 0.5
+@export_range(0, 1, 0.01) var sensitivity: float = 0.95
 @export_range(0, 1, 0.01) var max_movement: float = 0.375
 
 ## Supported LED behavior modes.

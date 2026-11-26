@@ -2,8 +2,12 @@
 
 [ext_resource type="Script" uid="uid://b5fvhqhgc1a68" path="res://concept/Player/Player.gd" id="1_ck2sv"]
 [ext_resource type="Script" uid="uid://oekocdqdy31d" path="res://concept/TankBot/TankBot.gd" id="2_ssue4"]
+[ext_resource type="Script" uid="uid://bktrqsco3bflm" path="res://concept/TankBotCamera/TankBotCamera.gd" id="3_camera"]
 
 [sub_resource type="Environment" id="Environment_8ewlo"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_camera"]
+size = Vector2(4, 3)
 
 [node name="Gameplay" type="WorldEnvironment" unique_id=1497753079]
 environment = SubResource("Environment_8ewlo")
@@ -11,8 +15,21 @@ environment = SubResource("Environment_8ewlo")
 [node name="Player" type="Node" parent="." unique_id=1548710629 node_paths=PackedStringArray("tankbot")]
 script = ExtResource("1_ck2sv")
 tankbot = NodePath("TankBot")
+deadzone = 0.05
 metadata/_custom_type_script = "uid://b5fvhqhgc1a68"
 
 [node name="TankBot" type="Node" parent="Player" unique_id=1482144830]
 script = ExtResource("2_ssue4")
 metadata/_custom_type_script = "uid://oekocdqdy31d"
+
+[node name="CameraStream" type="Node" parent="." unique_id=300001 node_paths=PackedStringArray("target")]
+script = ExtResource("3_camera")
+target = NodePath("../CameraQuad")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=300002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+current = true
+
+[node name="CameraQuad" type="MeshInstance3D" parent="." unique_id=300003]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("PlaneMesh_camera")
