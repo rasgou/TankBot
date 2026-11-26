@@ -17,8 +17,7 @@ var _last_command_error: Error = OK
 
 ## Reads the selected gamepad's left stick and sends movement updates to the bot.
 func _process(delta: float) -> void:
-	if tankbot == null:
-		return
+	if tankbot == null: return
 
 	if not Input.get_connected_joypads().has(controller_id):
 		if _last_input != Vector2.ZERO:

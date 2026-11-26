@@ -12,10 +12,14 @@ signal connection_failed(error: Error)
 ## [param message] contains one complete UTF-8 protocol message.
 signal message_received(message: String)
 
+## Default IP used for TankBot commands.
+const DEFAULT_IP: String = '10.42.0.1'
 ## Default TCP port used for TankBot commands.
 const DEFAULT_PORT: int = 5003
 ## Maximum absolute motor speed supported by the bot.
 const MOTOR_MAX: int = 4095
+
+@export_range(0, 1, 0.01) var motor_power: float = 0.5
 
 ## Supported LED behavior modes.
 enum LedMode {
@@ -60,8 +64,13 @@ var _socket: StreamPeerTCP = StreamPeerTCP.new()
 var _receive_buffer: PackedByteArray = PackedByteArray()
 var _was_connected: bool = false
 
-#func _ready() -> void:
-#	set_process(true)
+func _ready() -> void:
+	As.ok(connection_failed.connect(_log_connection_error))
+	As.ok(connect_to_tankbot())
+	prints('Connected:', is_connected_to_tankbot())
+
+func _log_connection_error(error: Error) -> void:
+	prints('Connection error:', error_string(error))
 
 ## Polls socket state and dispatches complete messages received from the bot.
 func _process(_delta: float) -> void:
@@ -84,7 +93,7 @@ func _process(_delta: float) -> void:
 
 ## Starts a TCP connection to the bot at [param ip] and [param port].
 ## Returns [constant OK] when the connection attempt starts successfully.
-func connect_to_tankbot(ip: String, port: int = DEFAULT_PORT) -> Error:
+func connect_to_tankbot(ip: String = DEFAULT_IP, port: int = DEFAULT_PORT) -> Error:
 	disconnect_from_tankbot()
 	var error: Error = _socket.connect_to_host(ip, port)
 	if error != OK:
@@ -112,8 +121,9 @@ func move_tankbot(input: Vector2) -> Error:
 	var left_track: float = throttle + steering
 	var right_track: float = throttle - steering
 	var scale: float = maxf(1.0, maxf(absf(left_track), absf(right_track)))
-	var left_speed: int = roundi(left_track / scale * MOTOR_MAX)
-	var right_speed: int = roundi(right_track / scale * MOTOR_MAX)
+	var motor_strength: float = motor_power * MOTOR_MAX
+	var left_speed: int = roundi(motor_strength * left_track / scale)
+	var right_speed: int = roundi(motor_strength * right_track / scale)
 	return send_command("CMD_MOTOR", [left_speed, right_speed])
 
 ## Sends a zero-speed command to both tracks.

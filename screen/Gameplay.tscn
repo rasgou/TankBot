@@ -1,6 +1,18 @@
 [gd_scene format=3 uid="uid://kj6jjxqtaidn"]
 
+[ext_resource type="Script" uid="uid://b5fvhqhgc1a68" path="res://concept/Player/Player.gd" id="1_ck2sv"]
+[ext_resource type="Script" uid="uid://oekocdqdy31d" path="res://concept/TankBot/TankBot.gd" id="2_ssue4"]
+
 [sub_resource type="Environment" id="Environment_8ewlo"]
 
 [node name="Gameplay" type="WorldEnvironment" unique_id=1497753079]
 environment = SubResource("Environment_8ewlo")
+
+[node name="Player" type="Node" parent="." unique_id=1548710629 node_paths=PackedStringArray("tankbot")]
+script = ExtResource("1_ck2sv")
+tankbot = NodePath("TankBot")
+metadata/_custom_type_script = "uid://b5fvhqhgc1a68"
+
+[node name="TankBot" type="Node" parent="Player" unique_id=1482144830]
+script = ExtResource("2_ssue4")
+metadata/_custom_type_script = "uid://oekocdqdy31d"
