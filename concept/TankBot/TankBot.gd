@@ -19,7 +19,8 @@ const DEFAULT_PORT: int = 5003
 ## Maximum absolute motor speed supported by the bot.
 const MOTOR_MAX: int = 4095
 
-@export_range(0, 1, 0.01) var motor_power: float = 0.5
+@export_range(0, 1, 0.01) var sensitivity: float = 0.5
+@export_range(0, 1, 0.01) var max_movement: float = 0.375
 
 ## Supported LED behavior modes.
 enum LedMode {
@@ -116,14 +117,15 @@ func is_connected_to_tankbot() -> bool:
 ## Each input component is clamped to -1..1 and mixed into normalized track speeds.
 ## Returns [constant OK] when the command is written to the socket.
 func move_tankbot(input: Vector2) -> Error:
-	var throttle: float = clampf(-input.y, -1.0, 1.0)
-	var steering: float = clampf(input.x, -1.0, 1.0)
+	var throttle: float = clampf(_apply_sensitivity(-input.y), -1.0, 1.0)
+	var steering: float = clampf(_apply_sensitivity(input.x), -1.0, 1.0)
 	var left_track: float = throttle + steering
 	var right_track: float = throttle - steering
 	var scale: float = maxf(1.0, maxf(absf(left_track), absf(right_track)))
-	var motor_strength: float = motor_power * MOTOR_MAX
-	var left_speed: int = roundi(motor_strength * left_track / scale)
-	var right_speed: int = roundi(motor_strength * right_track / scale)
+	left_track = left_track / scale
+	right_track = right_track / scale
+	var left_speed: int = roundi(left_track * MOTOR_MAX)
+	var right_speed: int = roundi(right_track * MOTOR_MAX)
 	return send_command("CMD_MOTOR", [left_speed, right_speed])
 
 ## Sends a zero-speed command to both tracks.
@@ -178,3 +180,10 @@ func _read_messages() -> void:
 			message_received.emit(msg)
 		_receive_buffer = _receive_buffer.slice(newline_index + 1)
 		newline_index = _receive_buffer.find(10)
+
+func _apply_sensitivity(value: float) -> float:
+	var magnitude: float = absf(clampf(value * max_movement, -1.0, 1.0))
+	var ease_strength: float = clampf(1.0 - sensitivity, 0.0, 1.0)
+	var eased_magnitude: float = 3.0 * magnitude * magnitude - 2.0 * magnitude * magnitude * magnitude
+	var curved_magnitude: float = lerpf(magnitude, eased_magnitude, ease_strength)
+	return -curved_magnitude if value < 0.0 else curved_magnitude
