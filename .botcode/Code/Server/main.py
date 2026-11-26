@@ -240,18 +240,33 @@ class mywindow(QMainWindow, Ui_server_ui):
 
     def threading_video_send(self):                                       # Method that runs in the video sending thread
         while self.video_thread_is_running:                               # Keep running as long as the video thread is active
-            if self.tcp_server.isVideoServerConnected():                  # Check if the video server is connected
-                self.camera.start_stream()                                # Start the camera stream
-                while self.tcp_server.isVideoServerConnected():           # Keep sending frames as long as the video server is connected
-                    frame = self.camera.get_frame()                       # Get a frame from the camera
-                    lenFrame = len(frame)                                 # Get the length of the frame
-                    lengthBin = struct.pack('<I', lenFrame)               # Pack the length into a binary format
+            if self.tcp_server.isVideoServerConnected():
+                try:
+                    self.camera.start_stream()
+                except Exception as error:
+                    print(f"Unable to start camera stream: {error}")
+                    time.sleep(1.0)
+                    continue
+
+                while self.video_thread_is_running and self.tcp_server.isVideoServerConnected():
                     try:
-                        self.tcp_server.sendDataToVideoClient(lengthBin)  # Send the frame length to the video client
-                        self.tcp_server.sendDataToVideoClient(frame)      # Send the frame data to the video client
-                    except:                                               # If an error occurs during sending
-                        break                                             # Break out of the loop
-                self.camera.stop_stream()                                 # Stop the camera stream when done
+                        frame = self.camera.get_frame(timeout=5.0)
+                        if frame is None:
+                            break
+                        lenFrame = len(frame)
+                        lengthBin = struct.pack('<I', lenFrame)
+                        self.tcp_server.sendDataToVideoClient(lengthBin)
+                        self.tcp_server.sendDataToVideoClient(frame)
+                    except Exception as error:
+                        print(f"Video send failed: {error}")
+                        break
+
+                self.camera.stop_stream()
+                if self.tcp_server.isVideoServerConnected():
+                    time.sleep(0.5)
+            else:
+                self.camera.stop_stream()
+                time.sleep(0.1)
 
     def set_process_led_running(self, state, close_time=0.3):         # Method to start or stop the LED control process
         if self.led_process is None:                                  # Check if the LED process is not initialized

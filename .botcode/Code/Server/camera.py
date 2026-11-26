@@ -39,28 +39,39 @@ class Camera:
 
     def start_stream(self, filename=None):
         if not self.streaming:
-            if self.camera.started:
-                self.camera.stop()                          # Stop the camera if it is currently running
-            
-            self.camera.configure(self.stream_config)       # Configure the camera with the video stream settings
-            if filename:
-                encoder = H264Encoder()                     # Use H264 encoder for video recording
-                output = FileOutput(filename)               # Set the output file for the recorded video
-            else:
-                encoder = JpegEncoder()                     # Use Jpeg encoder for streaming
-                output = FileOutput(self.streaming_output)  # Set the streaming output object
-            self.camera.start_recording(encoder, output)    # Start recording or streaming
-            self.streaming = True                           # Set the streaming flag to True
+            try:
+                if self.camera.started:
+                    self.camera.stop()
+
+                self.camera.configure(self.stream_config)
+                if filename:
+                    encoder = H264Encoder()
+                    output = FileOutput(filename)
+                else:
+                    encoder = JpegEncoder()
+                    output = FileOutput(self.streaming_output)
+                self.camera.start_recording(encoder, output)
+                self.streaming = True
+            except Exception as error:
+                self.streaming = False
+                print(f"Camera stream start failed: {error}")
+                raise
 
     def stop_stream(self):
         if self.streaming:
-            self.camera.stop_recording()  # Stop the recording or streaming
-            self.streaming = False        # Set the streaming flag to False
+            try:
+                self.camera.stop_recording()
+            except Exception as error:
+                print(f"Camera stream stop failed: {error}")
+            finally:
+                self.streaming = False
 
-    def get_frame(self):
+    def get_frame(self, timeout=5.0):
         with self.streaming_output.condition:
-            self.streaming_output.condition.wait()  # Wait for a new frame to be available
-            return self.streaming_output.frame      # Return the current frame
+            notified = self.streaming_output.condition.wait(timeout)
+            if not notified:
+                return None
+            return self.streaming_output.frame
 
     def save_video(self, filename, duration=10):
         self.start_stream(filename)  # Start the video recording
