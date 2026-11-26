@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://b5fvhqhgc1a68" path="res://concept/Player/Player.gd" id="1_ck2sv"]
 [ext_resource type="Script" uid="uid://oekocdqdy31d" path="res://concept/TankBot/TankBot.gd" id="2_ssue4"]
 [ext_resource type="Script" uid="uid://bktrqsco3bflm" path="res://concept/TankBotCamera/TankBotCamera.gd" id="3_camera"]
+[ext_resource type="Script" uid="uid://vh8vvu23qwm6" path="res://concept/TankBotCamera/LookAroundCamera.gd" id="4_look"]
 
 [sub_resource type="Environment" id="Environment_8ewlo"]
 
@@ -12,9 +13,10 @@ size = Vector2(4, 3)
 [node name="Gameplay" type="WorldEnvironment" unique_id=1497753079]
 environment = SubResource("Environment_8ewlo")
 
-[node name="Player" type="Node" parent="." unique_id=1548710629 node_paths=PackedStringArray("tankbot")]
+[node name="Player" type="Node" parent="." unique_id=1548710629 node_paths=PackedStringArray("tankbot", "xr_controller")]
 script = ExtResource("1_ck2sv")
 tankbot = NodePath("TankBot")
+xr_controller = NodePath("../XROrigin3D/RightController")
 deadzone = 0.05
 metadata/_custom_type_script = "uid://b5fvhqhgc1a68"
 
@@ -26,10 +28,29 @@ metadata/_custom_type_script = "uid://oekocdqdy31d"
 script = ExtResource("3_camera")
 target = NodePath("../CameraQuad")
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=300002]
+[node name="LookAround" type="Node" parent="." unique_id=300004 node_paths=PackedStringArray("xr_origin", "xr_camera", "neck_pivot")]
+script = ExtResource("4_look")
+xr_origin = NodePath("../XROrigin3D")
+xr_camera = NodePath("../XROrigin3D/XRCamera3D")
+neck_pivot = NodePath("../NeckPivot")
+enable_vr = true
+
+[node name="XROrigin3D" type="XROrigin3D" parent="." unique_id=300005]
+visible = false
+
+[node name="XRCamera3D" type="XRCamera3D" parent="XROrigin3D" unique_id=300006]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="RightController" type="XRController3D" parent="XROrigin3D" unique_id=300007]
+tracker = &"right_hand"
+pose = &"aim"
+
+[node name="NeckPivot" type="Node3D" parent="." unique_id=300008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="Camera3D" type="Camera3D" parent="NeckPivot" unique_id=300002]
 current = true
 
 [node name="CameraQuad" type="MeshInstance3D" parent="." unique_id=300003]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -4)
 mesh = SubResource("PlaneMesh_camera")

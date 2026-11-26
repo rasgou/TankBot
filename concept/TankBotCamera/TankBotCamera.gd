@@ -15,11 +15,14 @@ const MAX_FRAME_BYTES: int = 16 * 1024 * 1024
 @export_range(1, 65535) var port: int = DEFAULT_PORT
 @export var target: MeshInstance3D
 @export_range(0.1, 10.0, 0.1) var reconnect_interval: float = 1.0
+## Reconnect if no complete JPEG frame arrives for this many seconds.
+@export_range(1.0, 60.0, 0.5) var frame_timeout: float = 5.0
 
 var _socket: StreamPeerTCP = StreamPeerTCP.new()
 var _receive_buffer: PackedByteArray = PackedByteArray()
 var _was_connected: bool = false
 var _reconnect_elapsed: float = 0.0
+var _frame_elapsed: float = 0.0
 var _texture: ImageTexture
 var _material: StandardMaterial3D
 
@@ -46,6 +49,7 @@ func _process(delta: float) -> void:
 	var poll_error: Error = _socket.poll()
 	if poll_error != OK:
 		connection_failed.emit(poll_error)
+		disconnect_from_camera()
 		return
 	var status: int = _socket.get_status()
 	# Read complete framed JPEG payloads whenever the stream is connected.
@@ -53,9 +57,15 @@ func _process(delta: float) -> void:
 		_reconnect_elapsed = 0.0
 		if not _was_connected:
 			_was_connected = true
+			_frame_elapsed = 0.0
 			_receive_buffer.clear()
 			connected_to_camera_server.emit()
 		_read_frames()
+		_frame_elapsed += delta
+		if _frame_elapsed >= frame_timeout:
+			_frame_elapsed = 0.0
+			connection_failed.emit(ERR_CONNECTION_ERROR)
+			disconnect_from_camera()
 	# Retry periodically while the server is offline or disconnected.
 	elif status == StreamPeerTCP.STATUS_NONE:
 		if _was_connected:
@@ -141,4 +151,5 @@ func _read_frames() -> void:
 			_texture = ImageTexture.create_from_image(image)
 		if _material != null:
 			_material.albedo_texture = _texture
+		_frame_elapsed = 0.0
 		frame_received.emit(image)
