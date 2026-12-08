@@ -4,11 +4,21 @@
 [ext_resource type="Script" uid="uid://oekocdqdy31d" path="res://concept/TankBot/TankBot.gd" id="2_ssue4"]
 [ext_resource type="Script" uid="uid://bktrqsco3bflm" path="res://concept/TankBotCamera/TankBotCamera.gd" id="3_camera"]
 [ext_resource type="Script" uid="uid://vh8vvu23qwm6" path="res://concept/TankBotCamera/LookAroundCamera.gd" id="4_look"]
+[ext_resource type="PackedScene" uid="uid://bjlbjxm0amn5p" path="res://concept/Tank/Tank.glb" id="5_cvfy8"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_6mcau"]
+
+[sub_resource type="Sky" id="Sky_cvfy8"]
+sky_material = SubResource("ProceduralSkyMaterial_6mcau")
 
 [sub_resource type="Environment" id="Environment_8ewlo"]
+background_mode = 2
+sky = SubResource("Sky_cvfy8")
+ambient_light_source = 3
+reflected_light_source = 2
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_camera"]
-size = Vector2(4, 3)
+size = Vector2(0.2, 0.1425)
 
 [node name="Gameplay" type="WorldEnvironment" unique_id=1497753079]
 environment = SubResource("Environment_8ewlo")
@@ -16,7 +26,7 @@ environment = SubResource("Environment_8ewlo")
 [node name="Player" type="Node" parent="." unique_id=1548710629 node_paths=PackedStringArray("tankbot", "xr_controller")]
 script = ExtResource("1_ck2sv")
 tankbot = NodePath("TankBot")
-xr_controller = NodePath("../XROrigin3D/RightController")
+xr_controller = NodePath("../Tank/XROrigin3D/RightController")
 deadzone = 0.05
 metadata/_custom_type_script = "uid://b5fvhqhgc1a68"
 
@@ -26,31 +36,44 @@ metadata/_custom_type_script = "uid://oekocdqdy31d"
 
 [node name="CameraStream" type="Node" parent="." unique_id=300001 node_paths=PackedStringArray("target")]
 script = ExtResource("3_camera")
-target = NodePath("../CameraQuad")
+target = NodePath("../Tank/CameraQuad")
 
 [node name="LookAround" type="Node" parent="." unique_id=300004 node_paths=PackedStringArray("xr_origin", "xr_camera", "neck_pivot")]
 script = ExtResource("4_look")
-xr_origin = NodePath("../XROrigin3D")
-xr_camera = NodePath("../XROrigin3D/XRCamera3D")
-neck_pivot = NodePath("../NeckPivot")
+xr_origin = NodePath("../Tank/XROrigin3D")
+xr_camera = NodePath("../Tank/XROrigin3D/XRCamera3D")
+neck_pivot = NodePath("../Tank/NeckPivot")
 enable_vr = true
 
-[node name="XROrigin3D" type="XROrigin3D" parent="." unique_id=300005]
-visible = false
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=2122770378]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
+shadow_enabled = true
 
-[node name="XRCamera3D" type="XRCamera3D" parent="XROrigin3D" unique_id=300006]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+[node name="Tank" parent="." unique_id=780134027 instance=ExtResource("5_cvfy8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.05, 0)
 
-[node name="RightController" type="XRController3D" parent="XROrigin3D" unique_id=300007]
+[node name="Lamp" type="OmniLight3D" parent="Tank" unique_id=1957333794]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shadow_enabled = true
+shadow_opacity = 0.5
+omni_range = 2.5
+omni_attenuation = 0.0
+
+[node name="XROrigin3D" type="XROrigin3D" parent="Tank" unique_id=300005]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.109375, 0.953125, -0.5)
+
+[node name="XRCamera3D" type="XRCamera3D" parent="Tank/XROrigin3D" unique_id=300006]
+
+[node name="RightController" type="XRController3D" parent="Tank/XROrigin3D" unique_id=300007]
 tracker = &"right_hand"
 pose = &"aim"
 
-[node name="NeckPivot" type="Node3D" parent="." unique_id=300008]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+[node name="NeckPivot" type="Node3D" parent="Tank" unique_id=300008]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.109375, 0.953125, -0.5)
 
-[node name="Camera3D" type="Camera3D" parent="NeckPivot" unique_id=300002]
+[node name="Camera3D" type="Camera3D" parent="Tank/NeckPivot" unique_id=300002]
 current = true
 
-[node name="CameraQuad" type="MeshInstance3D" parent="." unique_id=300003]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -4)
+[node name="CameraQuad" type="MeshInstance3D" parent="Tank" unique_id=300003]
+transform = Transform3D(-0.66261995, 0.7489556, -3.2737894e-08, 0, -4.371138e-08, -1, -0.7489556, -0.66261995, 2.8964044e-08, -0.74422985, 0.6210798, 0.18586572)
 mesh = SubResource("PlaneMesh_camera")

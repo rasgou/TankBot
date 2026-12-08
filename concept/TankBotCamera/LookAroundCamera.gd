@@ -13,8 +13,8 @@ extends Node
 @export_range(0.0, 0.5, 0.01) var stick_deadzone: float = 0.12
 @export_range(0.0, 1.0, 0.01) var stick_smoothness: float = 0.12
 @export_range(0.0, 1.0, 0.01) var head_smoothness: float = 0.08
-@export_range(0.0, 45.0, 1.0) var max_yaw_degrees: float = 18.0
-@export_range(0.0, 45.0, 1.0) var max_pitch_degrees: float = 12.0
+@export_range(0.0, 75.0, 1.0) var max_yaw_degrees: float = 60.0
+@export_range(0.0, 75.0, 1.0) var max_pitch_degrees: float = 45.0
 
 var vr_active: bool = false
 var _xr_interface: XRInterface
